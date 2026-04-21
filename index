@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Deutsch Lexik Test</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+.question { margin-bottom: 20px; padding:10px; border-radius:8px; }
+.correct { background-color: #d4edda; }
+.wrong { background-color: #f8d7da; }
+.result { font-weight: bold; font-size: 18px; margin-top:20px; white-space: pre-line; }
+.timer { font-size: 20px; color: red; margin-bottom: 20px; }
+.correct-answer { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h2>Тест по немецкой лексике</h2>
+<div class="timer">Осталось: <span id="time">05:00</span></div>
+
+<form id="quiz">
+
+<!-- 1–5 -->
+<div class="question" id="block-q1">1. ___ Kindergarten<br>
+<input type="radio" name="q1" value="a"> das
+<input type="radio" name="q1" value="b"> die
+<input type="radio" name="q1" value="c"> der
+</div>
+
+<div class="question" id="block-q2">2. ___ Pflicht<br>
+<input type="radio" name="q2" value="a"> der
+<input type="radio" name="q2" value="b"> die
+<input type="radio" name="q2" value="c"> das
+</div>
+
+<div class="question" id="block-q3">3. ___ Institut<br>
+<input type="radio" name="q3" value="a"> der
+<input type="radio" name="q3" value="b"> die
+<input type="radio" name="q3" value="c"> das
+</div>
+
+<div class="question" id="block-q4">4. ___ Weiterbildung<br>
+<input type="radio" name="q4" value="a"> der
+<input type="radio" name="q4" value="b"> die
+<input type="radio" name="q4" value="c"> das
+</div>
+
+<div class="question" id="block-q5">5. ___ Abschluss<br>
+<input type="radio" name="q5" value="a"> der
+<input type="radio" name="q5" value="b"> die
+<input type="radio" name="q5" value="c"> das
+</div>
+
+<!-- 6–10 -->
+<div class="question" id="block-q6">6. Er braucht die ___.<br>
+<input type="radio" name="q6" value="a"> Hochschulreife
+<input type="radio" name="q6" value="b"> Krippe
+<input type="radio" name="q6" value="c"> Pflicht
+</div>
+
+<div class="question" id="block-q7">7. Kleine Kinder gehen in die ___.<br>
+<input type="radio" name="q7" value="a"> Akademie
+<input type="radio" name="q7" value="b"> Krippe
+<input type="radio" name="q7" value="c"> Institut
+</div>
+
+<div class="question" id="block-q8">8. Er macht eine ___.<br>
+<input type="radio" name="q8" value="a"> Berufsbildung
+<input type="radio" name="q8" value="b"> Herkunft
+<input type="radio" name="q8" value="c"> Weltanschauung
+</div>
+
+<div class="question" id="block-q9">9. Der Lehrer gibt ___.<br>
+<input type="radio" name="q9" value="a"> Zusatzunterricht
+<input type="radio" name="q9" value="b"> Schulbrot
+<input type="radio" name="q9" value="c"> Krippe
+</div>
+
+<div class="question" id="block-q10">10. Man bekommt eine ___.<br>
+<input type="radio" name="q10" value="a"> Qualifikation
+<input type="radio" name="q10" value="b"> Einrichtung
+<input type="radio" name="q10" value="c"> Schulranzen
+</div>
+
+<!-- 11–15 -->
+<div class="question" id="block-q11">11. Выбирать → <input type="text" name="q11"></div>
+<div class="question" id="block-q12">12. Повышать квалификацию → <input type="text" name="q12"></div>
+<div class="question" id="block-q13">13. Учебное учреждение → <input type="text" name="q13"></div>
+<div class="question" id="block-q14">14. Выпускной экзамен → <input type="text" name="q14"></div>
+<div class="question" id="block-q15">15. Работать по специальности → <input type="text" name="q15"></div>
+
+<button type="button" onclick="checkAnswers()">Ответить</button>
+
+</form>
+
+<p class="result" id="result"></p>
+
+<script>
+let timeLeft = 300;
+
+let timer = setInterval(function() {
+let m = Math.floor(timeLeft / 60);
+let s = timeLeft % 60;
+
+document.getElementById("time").innerText =
+(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+
+timeLeft--;
+
+if (timeLeft < 0) {
+clearInterval(timer);
+checkAnswers();
+}
+}, 1000);
+
+function getRadioValue(name) {
+let radios = document.getElementsByName(name);
+for (let r of radios) {
+if (r.checked) return r.value;
+}
+return null;
+}
+
+function normalize(str) {
+return str.toLowerCase().trim().replace(/\s+/g,"");
+}
+
+function checkAnswers() {
+clearInterval(timer);
+
+let score = 0;
+let mistakes = 0;
+
+let answers = {
+q1:"c", q2:"b", q3:"c", q4:"b", q5:"a",
+q6:"a", q7:"b", q8:"a", q9:"a", q10:"a",
+q11:"wahlen",
+q12:"weiterbildung",
+q13:"bildungseinrichtung",
+q14:"abschlussprufung",
+q15:"im beruf stehen"
+};
+
+for (let key in answers) {
+
+let block = document.getElementById("block-"+key);
+let correct = answers[key];
+let userAnswer = "";
+
+// radio или текст
+if (parseInt(key.slice(1)) <= 10) {
+userAnswer = getRadioValue(key);
+} else {
+let val = document.getElementsByName(key)[0].value;
+userAnswer = normalize(val);
+}
+
+// не ответил = ошибка
+if (!userAnswer) {
+mistakes++;
+block.classList.add("wrong");
+
+let div = document.createElement("div");
+div.className = "correct-answer";
+div.innerText = "Правильный ответ: " + correct;
+block.appendChild(div);
+continue;
+}
+
+// проверка
+if (normalize(userAnswer) === normalize(correct)) {
+score++;
+block.classList.add("correct");
+} else {
+mistakes++;
+block.classList.add("wrong");
+
+let div = document.createElement("div");
+div.className = "correct-answer";
+div.innerText = "Правильный ответ: " + correct;
+block.appendChild(div);
+}
+}
+
+document.getElementById("result").innerText =
+"Правильных: " + score +
+"\nОшибок: " + mistakes +
+"\nИтог: " + Math.round((score/15)*100) + "%";
+}
+</script>
+
+</body>
+</html>
